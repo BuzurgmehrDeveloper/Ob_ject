@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="ru" class="is-loading" data-page="overview">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f7fa">
+    <meta
+      name="description"
+      content="Мониторинг подачи воды, учёта потребления, работы насосов и очистки сточных вод."
+    >
+    <title>Мониторинг системы | Водоконтроль</title>
+    <script>
+      (() => {
+        const path = window.location.pathname.replace(/\/+$/, "") || "/";
+        document.documentElement.dataset.page =
+          path === "/analytics" ? "analytics" : path === "/data" ? "data" : path === "/map" ? "map" : "overview";
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    >
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    >
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script src="/assets/js/navigation.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+      defer
+    ></script>
+    <script src="/assets/js/map.js" defer></script>
+    <script src="/assets/js/app.js" defer></script>
+  </head>
+  <body>
+    <div class="water-loader" id="water-loader" role="status" aria-live="polite" aria-atomic="true">
+      <video class="water-loader__video" id="water-loader-video" autoplay muted playsinline preload="auto" poster="/assets/images/nurek-reservoir.jpg" aria-hidden="true">
+        <source src="/assets/copy_3B5709B6-2ECD-4A73-BA28-0DE941A6E3FC.mp4" type="video/mp4">
+      </video>
+      <div class="water-loader__content">
+        <p class="water-loader__eyebrow"><span></span> ВОДОКОНТРОЛЬ <span class="water-loader__eyebrow-line"></span> LIVE SYSTEM</p>
+        <h1 class="water-loader__title">Каждая капля <span>на счету</span></h1>
+        <p class="water-loader__caption">Проверяем потоки. Находим потери.</p>
+        <div class="water-loader__progress" aria-hidden="true"><span></span></div>
+        <p class="water-loader__footnote">АНАЛИТИКА ВОДНОЙ СИСТЕМЫ <span>·</span> 01</p>
+      </div>
+      <button class="water-loader__skip" id="water-loader-skip" type="button">Пропустить</button>
+    </div>
+    <div class="page-shell" inert>
+      <header class="topbar">
+        <div class="header-water" aria-hidden="true">
+          <span class="header-water__drop header-water__drop--one"></span>
+          <span class="header-water__drop header-water__drop--two"></span>
+          <span class="header-water__drop header-water__drop--three"></span>
+        </div>
+        <a class="brand" href="/" aria-label="Водоконтроль — главная">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <rect width="40" height="40" rx="13" fill="currentColor" />
+              <path d="M20 8.5c-4.1 5.2-8 9.2-8 14.2a8 8 0 0 0 16 0c0-5-3.9-9-8-14.2Z" fill="white" />
+              <path d="M16 24.5c.5 2 2 3.2 4.2 3.5" stroke="#62D4BF" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>Водоконтроль</strong>
+            <span>Инженерная аналитика</span>
+          </span>
+        </a>
+        <nav class="primary-nav" aria-label="Основная навигация">
+          <a href="/" data-page-link="overview">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 9.2 10 4l6.5 5.2v6.3a.9.9 0 0 1-.9.9H4.4a.9.9 0 0 1-.9-.9V9.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 16.4v-4.8h5v4.8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <span>Обзор</span>
+          </a>
+          <a href="/analytics" data-page-link="analytics">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 15.8 7.1 11l3.1 2.4 6.8-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.8 6.4H17v4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Динамика</span>
+          </a>
+          <a href="/map" data-page-link="map">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 17s5.5-4.7 5.5-9a5.5 5.5 0 1 0-11 0c0 4.3 5.5 9 5.5 9Z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="8" r="1.8" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span>Карта</span>
+          </a>
+          <a href="/data" data-page-link="data">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 4.5h10M5 8.5h10M5 12.5h6M3.5 2.8h13a1 1 0 0 1 1 1v12.4a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V3.8a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Данные</span>
+          </a>
+        </nav>
+        <div class="topbar-meta">
+          <span class="system-status"><span class="status-pulse"></span> Система мониторинга</span>
+          <span class="meta-divider" aria-hidden="true"></span>
+          <span class="period-label" id="period-label">Загрузка периода…</span>
+          <button class="button button-quiet presentation-toggle no-print" id="presentation-toggle" type="button" aria-pressed="false">
+            Режим презентации
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero overview-section" aria-labelledby="page-title">
+          <figure class="hero-photo">
+            <img src="/assets/images/nurek-reservoir.jpg" alt="Нурекское водохранилище в Таджикистане среди гор">
+            <figcaption>
+              <a href="https://unsplash.com/photos/a-lake-surrounded-by-hills-Q2z0zG0J6jc" target="_blank" rel="noopener noreferrer">
+                Нурекское водохранилище · Nozim Nurillaev / Unsplash
+              </a>
+            </figcaption>
+          </figure>
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> ВОДА · РЕСУРС · АНАЛИТИКА</p>
+            <h1 id="page-title">Вода под контролем</h1>
+            <p class="hero-description">
+              С первого взгляда видно, сколько воды дошло до потребителей и где системе нужно внимание.
+            </p>
+            <button class="button button-quiet no-print" id="reset-button" type="button">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M3.3 9.1a6.8 6.8 0 1 1 .8 4.2M3.2 4.6v4.7h4.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Сбросить к 30 учебным дням</span>
+            </button>
+          </div>
+          <aside class="hero-summary" id="hero-summary" aria-label="Баланс водоснабжения">
+            <div class="hero-summary__ring" id="hero-received-ring" role="img" aria-label="Доля учтённой воды">
+              <div><strong id="hero-received-share">—%</strong><span>учтено</span></div>
+            </div>
+            <div class="hero-summary__copy">
+              <p class="hero-summary__eyebrow">БАЛАНС ПОДАЧИ</p>
+              <p class="hero-summary__title">Вода у потребителей</p>
+              <p class="hero-summary__status" id="hero-summary-status" role="status">Загружаем сводку…</p>
+              <div class="hero-summary__legend">
+                <span><i class="legend-dot legend-normal"></i>Учтено</span>
+                <span><i class="legend-dot legend-supplied"></i>Подано</span>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <div class="notice notice-error" id="data-error" role="alert" hidden></div>
+        <div class="notice notice-success" id="toast" role="status" aria-live="polite" hidden></div>
+
+        <section class="section-block map-section" aria-labelledby="map-page-heading">
+          <div class="map-page-heading">
+            <div>
+              <p class="section-kicker">ВОДА · РАЙОНЫ · ДАТЧИКИ</p>
+              <h1 id="map-page-heading">Карта водоснабжения Душанбе</h1>
+              <p>Посмотрите демонстрационные точки утечек и состояние датчиков в колодцах по районам.</p>
+            </div>
+            <span class="map-city-badge"><span></span> Душанбе · Таджикистан</span>
+          </div>
+
+          <div class="map-stat-grid" aria-label="Состояние сети">
+            <article class="map-stat map-stat-leaks">
+              <span>Зоны внимания</span>
+              <strong id="map-leak-count">3</strong>
+              <small>учебные обращения</small>
+            </article>
+            <article class="map-stat map-stat-working">
+              <span>Датчики работают</span>
+              <strong id="map-working-count">—</strong>
+              <small>на связи</small>
+            </article>
+            <article class="map-stat map-stat-fault">
+              <span>Неисправны</span>
+              <strong id="map-fault-count">—</strong>
+              <small>нужна проверка</small>
+            </article>
+            <article class="map-stat map-stat-uninstalled">
+              <span>Не установлены</span>
+              <strong id="map-uninstalled-count">—</strong>
+              <small>план размещения</small>
+            </article>
+          </div>
+
+          <div class="map-layout">
+            <article class="surface-panel map-panel">
+              <div class="map-panel-heading">
+                <div>
+                  <h2>Районы и контрольные точки</h2>
+                  <p>Нажмите на датчик на карте или измените его статус в списке.</p>
+                </div>
+                <span class="map-demo-tag">ДЕМО-КАРТА</span>
+              </div>
+              <div id="dushanbe-map" class="dushanbe-map" role="application" aria-label="Интерактивная карта Душанбе"></div>
+              <div class="map-error" id="map-error" role="alert" hidden></div>
+              <div class="map-legend" aria-label="Условные обозначения">
+                <span><i class="map-legend-dot map-legend-leak"></i>Зона утечки</span>
+                <span><i class="map-legend-dot map-legend-working"></i>Работает</span>
+                <span><i class="map-legend-dot map-legend-fault"></i>Неисправен</span>
+                <span><i class="map-legend-dot map-legend-uninstalled"></i>Не установлен</span>
+              </div>
+            </article>
+
+            <aside class="surface-panel sensor-panel" aria-labelledby="sensor-list-heading">
+              <div class="sensor-panel-heading">
+                <div>
+                  <p class="section-kicker">КОЛОДЦЫ · МОНИТОРИНГ</p>
+                  <h2 id="sensor-list-heading">Датчики</h2>
+                </div>
+                <span class="sensor-total" id="map-sensor-total">—</span>
+              </div>
+              <p class="sensor-panel-copy">Статус можно менять для демонстрации. Изменения сохраняются в этом браузере.</p>
+              <div class="sensor-list" id="map-sensor-list"></div>
+              <p class="map-save-status" id="map-save-status" role="status" aria-live="polite"></p>
+            </aside>
+          </div>
+
+          <p class="map-source-note">
+            Точки районных центров взяты из <a href="https://openadmindata.org/tj/provinces/dushanbe-tjk001/" target="_blank" rel="noopener noreferrer">Open Admin Data</a> (CC BY 4.0).
+            Окружности показывают примерные зоны, а не официальные границы. Утечки и датчики — демонстрационные, не реальные.
+          </p>
+        </section>
+
+        <section class="section-block overview-section" aria-labelledby="summary-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Обзор периода</p>
+              <h2 id="summary-heading">Ключевые показатели</h2>
+            </div>
+            <div class="period-controls no-print">
+              <div class="period-presets" role="group" aria-label="Быстрый выбор периода">
+                <button class="period-button is-active" type="button" data-period="all" aria-pressed="true">Весь период</button>
+                <button class="period-button" type="button" data-period="7" aria-pressed="false">Последние 7 дней</button>
+                <button class="period-button" type="button" data-period="14" aria-pressed="false">Последние 14 дней</button>
+              </div>
+              <div class="period-range">
+                <label>От <input id="period-from" type="date" aria-label="Начало периода"></label>
+                <span aria-hidden="true">—</span>
+                <label>До <input id="period-to" type="date" aria-label="Конец периода"></label>
+              </div>
+              <small id="period-error" class="period-error" role="alert" hidden></small>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <article class="kpi-card kpi-blue">
+              <div class="kpi-topline">
+                <span class="kpi-label">Вода в системе</span>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5C9.1 7.2 5.5 11 5.5 15a6.5 6.5 0 0 0 13 0c0-4-3.6-7.8-6.5-11.5Z" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 16.2c.3 1.2 1.2 1.9 2.5 2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </span>
+              </div>
+              <strong class="kpi-value" id="kpi-supplied">—</strong>
+              <div class="kpi-meter" aria-hidden="true"><span id="kpi-supplied-meter"></span></div>
+              <div class="kpi-foot"><span>До потребителей</span><strong id="kpi-accounted">—</strong></div>
+            </article>
+            <article class="kpi-card kpi-amber">
+              <div class="kpi-topline">
+                <span class="kpi-label">Доля разницы</span>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M5 12h9M5 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="18" cy="16.5" r="3" stroke="currentColor" stroke-width="1.7"/></svg>
+                </span>
+              </div>
+              <strong class="kpi-value" id="kpi-water-percent">—</strong>
+              <div class="kpi-meter" aria-hidden="true"><span id="kpi-water-meter"></span></div>
+              <div class="kpi-foot"><span>Разница за период</span><strong id="kpi-water-difference">—</strong></div>
+            </article>
+            <article class="kpi-card kpi-violet">
+              <div class="kpi-topline">
+                <span class="kpi-label">Энергия на 1 м³</span>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="m13.2 2.8-8 11h6l-.5 7.4 8.1-11.1h-6.1l.5-7.3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+              <strong class="kpi-value" id="kpi-energy-rate">—</strong>
+              <div class="kpi-meter" aria-hidden="true"><span id="kpi-energy-meter"></span></div>
+              <div class="kpi-foot"><span>За период</span><strong id="kpi-energy">—</strong></div>
+            </article>
+            <article class="kpi-card kpi-teal">
+              <div class="kpi-topline">
+                <span class="kpi-label">Стоки обработаны</span>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5h11.5a3.5 3.5 0 1 1-3.5 3.5M4 15.5h8.5a3 3 0 1 1-3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4 5.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </span>
+              </div>
+              <strong class="kpi-value" id="kpi-treated-share">—</strong>
+              <div class="kpi-meter" aria-hidden="true"><span id="kpi-treated-meter"></span></div>
+              <div class="kpi-foot"><span>Разница объёма</span><strong id="kpi-treated">—</strong></div>
+            </article>
+            <article class="kpi-card kpi-rose">
+              <div class="kpi-topline">
+                <span class="kpi-label">Дни внимания</span>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 21 20H3l9-16.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v4.5M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </span>
+              </div>
+              <strong class="kpi-value" id="kpi-anomaly-days">—</strong>
+              <div class="kpi-meter" aria-hidden="true"><span id="kpi-anomaly-meter"></span></div>
+              <div class="kpi-foot"><span>По текущим порогам</span><strong id="kpi-anomaly-share">—</strong></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section-block charts-section" aria-labelledby="charts-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Динамика показателей</p>
+              <h2 id="charts-heading">Как менялись потоки воды</h2>
+            </div>
+            <div class="chart-heading-tools">
+              <span class="chart-units">Шкала приближена для наглядности · наведите на точку</span>
+              <div class="chart-toolbar" role="group" aria-label="Период графиков">
+                <button class="chart-range-button" type="button" data-period="all" aria-pressed="true">30 дней</button>
+                <button class="chart-range-button" type="button" data-period="14" aria-pressed="false">14 дней</button>
+                <button class="chart-range-button" type="button" data-period="7" aria-pressed="false">7 дней</button>
+              </div>
+            </div>
+          </div>
+          <div class="charts-grid">
+            <article class="surface-panel chart-panel chart-panel-wide">
+              <div class="chart-heading">
+                <div><h3>Сколько воды дошло?</h3><p>Линии показывают подачу и учёт. Оранжевые точки — выше порога.</p></div>
+                <span class="chart-tag tag-blue" id="water-threshold-label">Порог разницы</span>
+              </div>
+              <div class="chart-frame"><canvas id="water-chart" aria-label="График подачи и учёта воды по дням" role="img"></canvas></div>
+            </article>
+            <article class="surface-panel chart-panel">
+              <div class="chart-heading">
+                <div><h3>Сколько энергии уходит?</h3><p>Чем ниже линия относительно порога, тем лучше.</p></div>
+                <span class="chart-tag tag-violet" id="energy-threshold-label">Порог расхода</span>
+              </div>
+              <div class="chart-frame"><canvas id="energy-chart" aria-label="График удельного расхода электроэнергии по дням" role="img"></canvas></div>
+            </article>
+            <article class="surface-panel chart-panel">
+              <div class="chart-heading">
+                <div><h3>Сколько стоков обработано?</h3><p>Сравнение поступившего и очищенного объёма.</p></div>
+                <span class="chart-tag tag-teal" id="wastewater-threshold-label">Порог разницы</span>
+              </div>
+              <div class="chart-frame"><canvas id="wastewater-chart" aria-label="График поступивших и обработанных стоков по дням" role="img"></canvas></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section-block analytics-section comparison-section" aria-labelledby="comparison-heading">
+          <div class="surface-panel comparison-panel">
+            <div class="comparison-heading">
+              <div>
+                <p class="section-kicker">Сравнение групп</p>
+                <h2 id="comparison-heading">Что меняется в дни с превышениями</h2>
+                <p>Средние значения в обычные дни и дни, требующие внимания</p>
+              </div>
+              <span class="comparison-key"><span class="legend-dot legend-normal"></span> Норма <span class="legend-dot legend-alert"></span> Есть превышение</span>
+            </div>
+            <div id="comparison-grid" class="comparison-grid" aria-live="polite">
+              <p class="insight-placeholder">Сравнение появится после загрузки данных.</p>
+            </div>
+            <p class="comparison-note">Превышение порога — повод проверить данные и оборудование, но само по себе не подтверждает неисправность.</p>
+          </div>
+        </section>
+
+        <section class="section-block data-section report-section" aria-labelledby="report-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Связь с жителями</p>
+              <h2 id="report-heading">Сообщить о проблеме</h2>
+            </div>
+            <a class="report-recipient" id="report-recipient" href="mailto:reports@example.com">Письмо: reports@example.com</a>
+          </div>
+          <article class="surface-panel report-panel">
+            <div class="report-intro">
+              <span class="report-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5C9.1 7.2 5.5 11 5.5 15a6.5 6.5 0 0 0 13 0c0-4-3.6-7.8-6.5-11.5Z" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 15.5h5M12 13v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              <div>
+                <h3>Увидели утечку или прорыв трубы?</h3>
+                <p>Укажите место, опишите ситуацию и добавьте фото — это поможет быстрее разобраться.</p>
+              </div>
+              <figure class="report-example">
+                <img src="/assets/images/leak-photo-example.jpg" alt="Поток воды из негерметичного соединения трубы">
+                <figcaption>
+                  <span>Пример фотоотчёта</span>
+                  <a href="https://www.pexels.com/photo/close-up-of-a-water-pipe-18274115/" target="_blank" rel="noopener noreferrer">
+                    Aamir Dukanwala · Pexels
+                  </a>
+                </figcaption>
+              </figure>
+            </div>
+            <form id="report-form" class="report-form">
+              <div class="report-form-grid">
+                <label class="field">
+                  <span>Что произошло?</span>
+                  <select name="issue_type" required>
+                    <option value="Прорыв трубы">Прорыв трубы</option>
+                    <option value="Утечка воды">Утечка воды</option>
+                    <option value="Подтопление">Подтопление</option>
+                    <option value="Другое">Другая проблема</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Где это произошло?</span>
+                  <input type="text" name="location" maxlength="160" placeholder="Адрес, улица или ориентир" required>
+                </label>
+                <label class="field report-description">
+                  <span>Коротко опишите проблему</span>
+                  <textarea name="description" rows="3" maxlength="1200" placeholder="Например: вода бьёт из-под асфальта возле дома…" required></textarea>
+                </label>
+              </div>
+              <div class="report-media">
+                <div class="report-media-heading">
+                  <div>
+                    <strong>Фото проблемы</strong>
+                    <span>До 4 снимков · JPG, PNG или WebP</span>
+                  </div>
+                  <div class="report-media-actions">
+                    <input id="report-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                    <button class="button button-quiet" id="report-choose-photos" type="button">Добавить фото</button>
+                    <button class="button button-quiet" id="report-start-camera" type="button">Включить камеру</button>
+                    <button class="button button-quiet" id="report-capture-photo" type="button" hidden>Сделать снимок</button>
+                    <button class="button button-quiet" id="report-stop-camera" type="button" hidden>Выключить камеру</button>
+                  </div>
+                </div>
+                <video id="report-camera" class="report-camera" playsinline muted hidden aria-label="Предпросмотр камеры"></video>
+                <p class="report-photo-status" id="report-photo-status" role="status" aria-live="polite">Можно добавить фотографии с устройства или сделать снимок камерой.</p>
+                <div class="report-photo-preview" id="report-photo-preview"></div>
+              </div>
+              <div class="report-submit-row">
+                <p>Откроется черновик письма. Чтобы отправить фото, скачайте их из превью и приложите к письму перед отправкой.</p>
+                <button class="button button-primary" type="submit">Открыть почтовый черновик</button>
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <section class="section-block data-section controls-section" aria-labelledby="controls-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Данные и правила</p>
+              <h2 id="controls-heading">Управление мониторингом</h2>
+            </div>
+          </div>
+          <div class="controls-grid">
+            <article class="surface-panel form-panel">
+              <div class="panel-heading">
+                <span class="panel-index">01</span>
+                <div>
+                  <h3 id="day-form-heading">Добавить новый день</h3>
+                  <p>Введите суточные показания. Если дата уже есть, запись обновится.</p>
+                </div>
+              </div>
+              <form id="day-form">
+                <div class="form-grid">
+                  <label class="field field-date">
+                    <span>Дата наблюдения</span>
+                    <input type="date" name="record_date" required>
+                  </label>
+                  <label class="field">
+                    <span>Подано воды <small>м³</small></span>
+                    <input type="number" name="supplied_m3" min="0" step="0.01" placeholder="Например, 1080" required>
+                  </label>
+                  <label class="field">
+                    <span>Учтено у потребителей <small>м³</small></span>
+                    <input type="number" name="accounted_m3" min="0" step="0.01" placeholder="Например, 1015" required>
+                  </label>
+                  <label class="field">
+                    <span>Электроэнергия <small>кВт·ч</small></span>
+                    <input type="number" name="electricity_kwh" min="0" step="0.01" placeholder="Например, 475" required>
+                  </label>
+                  <label class="field">
+                    <span>Поступило стоков <small>м³</small></span>
+                    <input type="number" name="incoming_m3" min="0" step="0.01" placeholder="Например, 990" required>
+                  </label>
+                  <label class="field">
+                    <span>Обработано стоков <small>м³</small></span>
+                    <input type="number" name="treated_m3" min="0" step="0.01" placeholder="Например, 980" required>
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <p>Все объёмы и расход энергии указываются за сутки.</p>
+                  <button class="button button-primary" id="save-day-button" type="submit">
+                    <span id="save-day-label">Сохранить и пересчитать</span>
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <button class="button button-quiet" id="cancel-edit-button" type="button" hidden>Отменить редактирование</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="surface-panel thresholds-panel">
+              <div class="panel-heading">
+                <span class="panel-index panel-index-lime">02</span>
+                <div>
+                  <h3>Пороги отклонений</h3>
+                  <p>Измените контрольные значения — оценки и графики обновятся сразу.</p>
+                </div>
+              </div>
+              <div class="threshold-list">
+                <label class="threshold-item">
+                  <span class="threshold-symbol symbol-amber" aria-hidden="true">Δ</span>
+                  <span class="threshold-copy"><strong>Разница воды</strong><small>Доля от объёма подачи</small></span>
+                  <span class="threshold-input"><input id="threshold-water" type="number" min="0" max="100" step="0.1" value="10" aria-label="Порог разницы воды"><span>%</span></span>
+                </label>
+                <label class="threshold-item">
+                  <span class="threshold-symbol symbol-violet" aria-hidden="true">↯</span>
+                  <span class="threshold-copy"><strong>Удельный расход</strong><small>Электроэнергия на 1 м³</small></span>
+                  <span class="threshold-input"><input id="threshold-energy" type="number" min="0" step="0.01" value="0.55" aria-label="Порог удельного расхода энергии"><span>кВт·ч/м³</span></span>
+                </label>
+                <label class="threshold-item">
+                  <span class="threshold-symbol symbol-teal" aria-hidden="true">≈</span>
+                  <span class="threshold-copy"><strong>Разница стоков</strong><small>Доля от поступившего объёма</small></span>
+                  <span class="threshold-input"><input id="threshold-wastewater" type="number" min="0" max="100" step="0.1" value="5" aria-label="Порог разницы стоков"><span>%</span></span>
+                </label>
+              </div>
+              <div class="threshold-note">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v4M10 6.5h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                Порог — ориентир для анализа, а не автоматическое заключение о неисправности.
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section-block data-section" aria-labelledby="table-heading">
+          <div class="section-heading table-section-heading">
+            <div>
+              <p class="section-kicker">Детализация</p>
+              <h2 id="table-heading">Сводка по дням</h2>
+            </div>
+            <div class="table-toolbar no-print">
+              <div class="table-filter">
+                <label for="day-filter">Показать</label>
+                <select id="day-filter">
+                  <option value="all">Все дни</option>
+                  <option value="anomalies">Только дни с отклонениями</option>
+                </select>
+              </div>
+              <div class="table-actions">
+                <input id="import-files" type="file" accept=".csv,.json,text/csv,application/json" multiple hidden>
+                <button class="button button-quiet" id="import-button" type="button">Загрузить CSV / JSON</button>
+                <button class="button button-quiet" id="export-button" type="button">Скачать CSV с расчётами</button>
+                <button class="button button-primary" id="print-button" type="button">Печать / Сохранить в PDF</button>
+              </div>
+              <small class="import-hint">Один объединённый файл или выберите сразу два файла: водоснабжение и водоотведение.</small>
+            </div>
+          </div>
+          <div class="surface-panel table-panel">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Дата</th>
+                    <th scope="col">Подано<br><small>м³</small></th>
+                    <th scope="col">Учтено<br><small>м³</small></th>
+                    <th scope="col">Разница воды<br><small>м³</small></th>
+                    <th scope="col">Доля разницы<br><small>%</small></th>
+                    <th scope="col">Электроэнергия<br><small>кВт·ч</small></th>
+                    <th scope="col">Уд. расход<br><small>кВт·ч/м³</small></th>
+                    <th scope="col">Стоки поступили<br><small>м³</small></th>
+                    <th scope="col">Стоки обработаны<br><small>м³</small></th>
+                    <th scope="col">Разница стоков<br><small>м³ / %</small></th>
+                    <th scope="col">Статус</th>
+                    <th scope="col" class="no-print actions-column">Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="data-table-body">
+                  <tr><td class="table-empty" colspan="12">Загрузка данных…</td></tr>
+                </tbody>
+                <tfoot id="data-table-foot"></tfoot>
+              </table>
+            </div>
+            <div class="table-caption">
+              <span><span class="legend-dot legend-normal"></span> В пределах порогов</span>
+              <span><span class="legend-dot legend-alert"></span> Требует проверки</span>
+              <span id="table-row-count">—</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-block data-section insights-section" aria-labelledby="insights-heading">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Интерпретация данных</p>
+              <h2 id="insights-heading">Наблюдения и рекомендации</h2>
+            </div>
+          </div>
+          <div class="insights-grid">
+            <article class="surface-panel insight-panel">
+              <div class="insight-title">
+                <span class="insight-icon insight-icon-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M4 18.5V12m5 6.5V5.5m5 13v-9m5 9V8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 20h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </span>
+                <div><h3>Топ-3 отклонения</h3><p>Наиболее заметные даты и показатели за период</p></div>
+              </div>
+              <div class="top-anomaly-list" id="insight-list" aria-live="polite">
+                <p class="insight-placeholder">Анализ появится после загрузки данных.</p>
+              </div>
+              <div class="analyst-note">
+                <label for="analyst-note">
+                  <strong>Заметка аналитика</strong>
+                  <small>Краткий комментарий к защите или проверке данных</small>
+                </label>
+                <textarea id="analyst-note" rows="4" maxlength="1200" placeholder="Добавьте наблюдение или пояснение для защиты кейса…"></textarea>
+                <span id="analyst-note-status" class="note-status" aria-live="polite">Заметка хранится в этом браузере</span>
+              </div>
+            </article>
+            <aside class="surface-panel checklist-panel">
+              <div class="checklist-heading">
+                <span class="checklist-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M8 5h11v15H5V5h3Zm0 0V3h8v2M8.5 11l1.5 1.5 3-3M8.5 16l1.5 1.5 3-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <div><h3>Что проверить специалисту</h3><p>Отдельные проверки по выявленным типам</p></div>
+              </div>
+              <div class="check-list" id="check-list">
+                <p class="insight-placeholder">Проверки появятся при обнаружении отклонений.</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Водоконтроль <span class="footer-separator">·</span> Учебная аналитическая панель</span>
+        <span>Показатели хранятся в браузере; обращения отправляются через почтовую программу после подтверждения</span>
+      </footer>
+    </div>
+    <script>
+      const waterLoader = document.querySelector("#water-loader");
+      const pageShell = document.querySelector(".page-shell");
+      const loaderVideo = document.querySelector("#water-loader-video");
+      const skipButton = document.querySelector("#water-loader-skip");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let loaderTimeout;
+      const finishLoading = () => {
+        if (waterLoader.classList.contains("is-leaving")) return;
+        window.clearTimeout(loaderTimeout);
+        waterLoader.classList.add("is-leaving");
+        loaderVideo.pause();
+        window.setTimeout(() => {
+          waterLoader.remove();
+          pageShell.removeAttribute("inert");
+          document.documentElement.classList.remove("is-loading");
+        }, reducedMotion ? 20 : 480);
+      };
+      if (reducedMotion) loaderVideo.pause();
+      loaderTimeout = window.setTimeout(finishLoading, reducedMotion ? 700 : 8000);
+      skipButton.addEventListener("click", finishLoading);
+      loaderVideo.addEventListener("timeupdate", () => {
+        if (loaderVideo.currentTime >= 8) finishLoading();
+      });
+      loaderVideo.addEventListener("ended", finishLoading);
+    </script>
+  </body>
+</html>
