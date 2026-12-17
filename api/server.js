@@ -10,7 +10,7 @@ const staticFiles = new Map([
   ["/assets/css/style.css", ["../assets/css/style.css", "text/css; charset=utf-8"]],
   ["/assets/images/leak-photo-example.jpg", ["../assets/images/leak-photo-example.jpg", "image/jpeg"]],
   ["/assets/images/nurek-reservoir.jpg", ["../assets/images/nurek-reservoir.jpg", "image/jpeg"]],
-  ["/assets/copy_3B5709B6-2ECD-4A73-BA28-0DE941A6E3FC.mp4", ["../assets/copy_3B5709B6-2ECD-4A73-BA28-0DE941A6E3FC.mp4", "video/mp4"]],
+  ["/assets/water-loader-8s.mp4", ["../assets/water-loader-8s.mp4", "video/mp4"]],
   ["/assets/js/navigation.js", ["../assets/js/navigation.js", "text/javascript; charset=utf-8"]],
   ["/assets/js/map.js", ["../assets/js/map.js", "text/javascript; charset=utf-8"]],
   ["/assets/js/app.js", ["../assets/js/app.js", "text/javascript; charset=utf-8"]]
