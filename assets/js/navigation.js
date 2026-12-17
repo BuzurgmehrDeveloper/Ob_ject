@@ -6,11 +6,9 @@ const pageTitles = {
 };
 
 function pageForPath(pathname) {
-  const path = pathname.replace(/\/+$/, "") || "/";
-  if (path === "/analytics") return "analytics";
-  if (path === "/data") return "data";
-  if (path === "/map") return "map";
-  return "overview";
+  const segments = pathname.replace(/\/+$/, "").split("/");
+  const page = segments[segments.length - 1];
+  return pageTitles[page] ? page : "overview";
 }
 
 function activatePage(page) {

@@ -27,6 +27,12 @@ npm start
 PORT=3001 npm start
 ```
 
+## GitHub Pages
+
+Сайт публикуется автоматически через GitHub Actions при каждом push в `main`:
+[https://buzurgmehrdeveloper.github.io/Ob_ject/](https://buzurgmehrdeveloper.github.io/Ob_ject/).
+Для GitHub Pages сборка подготавливает статические страницы разделов; локальный Node.js-сервер для публикации не используется.
+
 ## Страницы
 
 | Адрес | Раздел |
